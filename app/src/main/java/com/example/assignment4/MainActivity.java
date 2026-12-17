@@ -9,7 +9,13 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.google.android.material.appbar.MaterialToolbar;
 
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -33,7 +39,16 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
 
         nameInput = findViewById(R.id.nameInput);
         sectionInput = findViewById(R.id.sectionInput);
@@ -79,10 +94,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private long getCount(DocumentSnapshot snapshot) {
-        if (snapshot.exists() && snapshot.getLong("count") != null) {
-            return snapshot.getLong("count");
+        Long count = snapshot.getLong("count");
+        if (count == null) {
+            return 0;
         }
-        return 0;
+        return count;
     }
 
     private void saveStudent() {
@@ -92,16 +108,19 @@ public class MainActivity extends AppCompatActivity {
         if (name.isEmpty() && section.isEmpty()) {
             nameInput.setError(getString(R.string.msg_name_empty));
             sectionInput.setError(getString(R.string.msg_section_empty));
+            nameInput.requestFocus();
             Toast.makeText(this, R.string.msg_empty_fields, Toast.LENGTH_SHORT).show();
             return;
         }
         if (name.isEmpty()) {
             nameInput.setError(getString(R.string.msg_name_empty));
+            nameInput.requestFocus();
             Toast.makeText(this, R.string.msg_empty_fields, Toast.LENGTH_SHORT).show();
             return;
         }
         if (section.isEmpty()) {
             sectionInput.setError(getString(R.string.msg_section_empty));
+            sectionInput.requestFocus();
             Toast.makeText(this, R.string.msg_empty_fields, Toast.LENGTH_SHORT).show();
             return;
         }
