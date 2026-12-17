@@ -1,0 +1,6 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.Assignment4" parent="Theme.Material3.DayNight">
+    </style>
+
+    <style name="Theme.Assignment4" parent="Base.Theme.Assignment4" />
+</resources>
